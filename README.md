@@ -24,7 +24,7 @@ npm test
 npm run build
 ```
 
-The build is written to `out/`. GitHub Actions publishes that directory when changes are pushed to `main`. The workflow can also be started manually from the Actions tab.
+The build is written to `out/`; run `npm run preview` to serve it locally (`next start` does not work with a static export). GitHub Actions publishes that directory when changes are pushed to `main`. The workflow can also be started manually from the Actions tab.
 
 ## Where things live
 

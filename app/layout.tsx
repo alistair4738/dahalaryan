@@ -26,13 +26,23 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#17191c",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#eeede8" },
+    { media: "(prefers-color-scheme: dark)", color: "#17191c" },
+  ],
   colorScheme: "dark light",
 };
 
+// Runs synchronously before first paint so a saved theme/accent never flashes the defaults.
+// Keep the keys and allowed values in sync with app/components/site-preferences.tsx.
+const preferencesScript = `(function(){try{var d=document.documentElement,s=window.localStorage,t=s.getItem("aryan-site-theme"),a=s.getItem("aryan-site-accent");d.dataset.theme=t==="light"||t==="dark"||t==="system"?t:"system";d.dataset.accent=a==="copper"||a==="blue"||a==="green"||a==="violet"?a:"copper";}catch(e){}})();`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-theme="system" data-accent="copper">
+    <html lang="en" data-theme="system" data-accent="copper" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
+      </head>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         <header className="site-header">

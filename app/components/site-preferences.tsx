@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 type Theme = "system" | "light" | "dark";
 type Accent = "copper" | "blue" | "green" | "violet";
@@ -60,12 +60,40 @@ export default function SitePreferences() {
 
   // Keep the panel's open state local; it does not need to be persisted.
   const [panelOpen, setPanelOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const closePanel = useCallback((returnFocus: boolean) => {
+    setPanelOpen(false);
+    if (returnFocus) triggerRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!panelOpen) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") closePanel(true);
+    }
+
+    function onPointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) closePanel(false);
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [panelOpen, closePanel]);
 
   return (
-    <div className="preferences">
+    <div className="preferences" ref={containerRef}>
       <button
+        ref={triggerRef}
         className="preferences__trigger"
         type="button"
+        aria-label="Display settings"
         aria-expanded={panelOpen}
         aria-controls="site-preferences-panel"
         onClick={() => setPanelOpen((value) => !value)}
@@ -80,7 +108,7 @@ export default function SitePreferences() {
               <p className="preferences__eyebrow">Your view</p>
               <h2>Display settings</h2>
             </div>
-            <button className="preferences__close" type="button" onClick={() => setPanelOpen(false)} aria-label="Close display settings">×</button>
+            <button className="preferences__close" type="button" onClick={() => closePanel(true)} aria-label="Close display settings">×</button>
           </div>
           <fieldset className="preferences__group">
             <legend>Appearance</legend>
